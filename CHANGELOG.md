@@ -17,6 +17,7 @@ All notable changes to this project are documented here. The format follows
 - A picture given to `--bg` or `--bg-bottom` made the render run without ever finishing; it is now held for the whole video.
 - `--rate -5%` works with a space, `--rate 15` means `+15%`, and other values are explained before rendering.
 - A very long word is shrunk to fit instead of running off both sides of the screen.
+- `--voice tr-TR-...` (or another single-language voice) sets the story language when `--lang` is not given, so captions, “Part 2” lines and hashtags match the voice. A Turkish story without `--lang` gets a hint.
 - A story file that is not UTF-8 or not valid JSON is reported with its name and what to do.
 - `storyreel auto` keeps each written story as `<name>.story.json` instead of overwriting `story.json`.
 - Reject zero or negative values for `--words-per-caption`, `--part-seconds` and `--scene-seconds`, and negative `--music-volume`.

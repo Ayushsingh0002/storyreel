@@ -276,3 +276,25 @@ def test_auto_keeps_every_story(tmp_path, monkeypatch):
         assert main(["auto", topic, "--out", str(tmp_path)]) == 0
 
     assert sorted(p.name for p in tmp_path.glob("*.story.json")) == ["first-one.story.json", "second-one.story.json"]
+
+
+@pytest.mark.parametrize(
+    ("voice", "lang"), [("tr-TR-EmelNeural", "tr"), ("de-DE-KatjaNeural", "de"), ("de-DE-FlorianMultilingualNeural", "en"), ("onyx", "en")]
+)
+def test_the_voice_sets_the_language_when_lang_is_not_given(tmp_path, monkeypatch, voice, lang):
+    story = tmp_path / "s.txt"
+    story.write_text("Title\n\nBody.", encoding="utf-8")
+    seen = []
+    monkeypatch.setattr("storyreel.cli._render", lambda story, a: seen.append(story.lang))
+
+    assert main(["make", str(story), "--voice", voice]) == 0
+    assert seen == [lang]
+
+
+@pytest.mark.parametrize(("extra", "hinted"), [([], True), (["--lang", "en"], False)])
+def test_a_turkish_story_without_lang_gets_a_hint(tmp_path, capsys, extra, hinted):
+    story = tmp_path / "s.txt"
+    story.write_text("Kapı\n\nAğır kapı yavaşça açıldı.", encoding="utf-8")
+
+    assert main(["make", str(story), "--tts", "silent", "--size", "90x160", "--out", str(tmp_path / "out"), *extra]) == 0
+    assert ("--lang tr" in capsys.readouterr().err) is hinted

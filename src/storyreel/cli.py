@@ -39,6 +39,12 @@ def _joined_rate(argv: list[str]) -> list[str]:
     return out
 
 
+def _voice_language(voice: str | None) -> str | None:
+    """``tr-TR-EmelNeural`` speaks Turkish. A multilingual voice says nothing about the story's language."""
+    match = re.match(r"([a-z]{2,3})-[A-Z]{2}-", voice or "")
+    return match.group(1) if match and "Multilingual" not in voice else None  # type: ignore[operator]
+
+
 def _caption_position(value: str) -> float:
     message = "expected a fraction between 0 and 1"
     try:
@@ -246,6 +252,9 @@ def _check(a: argparse.Namespace) -> int:
 
 
 def _render(story: Story, a: argparse.Namespace) -> list[Video]:
+    # Letters only Turkish (and Azerbaijani) use: without --lang the voice and the capitals would be English.
+    if not a.lang and story.lang == "en" and len(re.findall("[ğĞıİ]", story.body)) >= 3:
+        print("storyreel: this story looks Turkish; add --lang tr for a Turkish voice and captions", file=sys.stderr)
     w, h = a.size
     preset = CAPTION_PRESETS[a.style]
     style = replace(
@@ -363,6 +372,8 @@ def main(argv: list[str] | None = None) -> int:
         ap.print_help()
         print("\nStart here: storyreel demo")
         return 0
+    if a.cmd != "voices" and getattr(a, "voice", None) and not a.lang:
+        a.lang = _voice_language(a.voice)
     if a.cmd == "make":
         return _make(a)
     elif a.cmd == "check":
